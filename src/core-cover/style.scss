@@ -1,5 +1,6 @@
-
-.wp-block-cover:has(video) .wp-block-cover__inner-container :where(.wp-block-group.has-background:first-of-type) {
+.wp-block-cover:has(video)
+	.wp-block-cover__inner-container
+	:where(.wp-block-group.has-background:first-of-type) {
 	background: rgba(255, 255, 255, 0.15);
 	backdrop-filter: blur(2px);
 	-webkit-backdrop-filter: blur(2px);
@@ -77,8 +78,19 @@
 		// .has-text-align-center {
 		// 	text-align: left!important;
 		// }
-		.has-text-color {
-			color: var(--wp--preset--color--ui-text-color) !important;
+		// A color-only cover has no media to collapse, so it keeps its
+		// background and the text colors set for that background.
+		&:has(
+			> .wp-block-cover__image-background,
+			> .wp-block-cover__video-background,
+			> .wp-block-cover__embed-background
+		) {
+			.has-text-color {
+				color: var(--wp--preset--color--ui-text-color) !important;
+			}
+			> .wp-block-cover__background {
+				display: none !important;
+			}
 		}
 		.wp-block-cover__inner-container {
 			padding-top: 1em;
@@ -93,7 +105,6 @@
 				}
 			}
 		}
-		.wp-block-cover__background,
 		.wp-block-spacer {
 			display: none !important;
 		}
@@ -101,11 +112,13 @@
 }
 
 // Guassian blur effect on interior div of a video cover.
-.wp-block-cover.is-style-video-cover-blur .wp-block-cover__inner-container .wp-block-group.has-background:first-of-type {
+.wp-block-cover.is-style-video-cover-blur
+	.wp-block-cover__inner-container
+	.wp-block-group.has-background:first-of-type {
 	background: rgba(255, 255, 255, 0.15);
 	backdrop-filter: blur(12px);
 	-webkit-backdrop-filter: blur(12px);
 	border: 1px solid rgba(255, 255, 255, 0.3);
 	border-radius: 12px;
 	color: var(--wp--preset--color--ui-stable-black);
-  }
+}

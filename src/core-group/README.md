@@ -44,10 +44,10 @@ This is the recommended replacement for the deprecated `prc-block/grid-controlle
 
 ### 3b. **Link click tracking**
 
-The **Link click tracking** panel in the block sidebar sends every link click inside the group to one analytics service. It is off by default.
+The **Link click tracking** controls sit in the **Advanced** panel of the block sidebar. They send every link click inside the group to one analytics service. They are off by default.
 
-- **Send link clicks to**: None, Parse.ly or Google Analytics (`linkTrackingService`: `''`, `'parsely'`, `'google-analytics'`). A group sends to one service only.
-- **Event name** (`linkTrackingKey`): lowercase letters, numbers and underscores, starting with a letter, at most 40 characters. Spaces and hyphens become underscores. When it is empty, the event name is `link_click`.
+- **Link click tracking: send link clicks to**: None, Parse.ly or Google Analytics (`linkTrackingService`: `''`, `'parsely'`, `'google-analytics'`). A group sends to one service only.
+- **Link click tracking: event name** (`linkTrackingKey`): lowercase letters, numbers and underscores, starting with a letter, at most 40 characters. Spaces and hyphens become underscores. When it is empty, the event name is `link_click`.
 
 | Service          | Call                                                                                                         | Name     | Data                                                            |
 | ---------------- | ------------------------------------------------------------------------------------------------------------ | -------- | --------------------------------------------------------------- |

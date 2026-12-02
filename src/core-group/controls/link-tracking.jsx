@@ -9,8 +9,12 @@
  * WordPress Dependencies
  */
 import { __, sprintf } from '@wordpress/i18n';
-import { PanelBody, SelectControl, TextControl } from '@wordpress/components';
-import { InspectorControls } from '@wordpress/block-editor';
+import {
+	SelectControl,
+	TextControl,
+	__experimentalVStack as VStack,
+} from '@wordpress/components';
+import { InspectorAdvancedControls } from '@wordpress/block-editor';
 
 /**
  * Internal Dependencies
@@ -52,15 +56,15 @@ export default function LinkTrackingControls({ attributes, setAttributes }) {
 	const { linkTrackingService, linkTrackingKey } = attributes;
 
 	return (
-		<InspectorControls>
-			<PanelBody
-				title={__('Link click tracking', 'core-group')}
-				initialOpen={!!linkTrackingService}
-			>
+		<InspectorAdvancedControls>
+			<VStack spacing={4} style={{ marginBottom: '16px' }}>
 				<SelectControl
 					__next40pxDefaultSize
 					__nextHasNoMarginBottom
-					label={__('Send link clicks to', 'core-group')}
+					label={__(
+						'Link click tracking: send link clicks to',
+						'core-group'
+					)}
 					value={linkTrackingService || ''}
 					options={SERVICE_OPTIONS}
 					onChange={(value) =>
@@ -71,7 +75,10 @@ export default function LinkTrackingControls({ attributes, setAttributes }) {
 					<TextControl
 						__next40pxDefaultSize
 						__nextHasNoMarginBottom
-						label={__('Event name', 'core-group')}
+						label={__(
+							'Link click tracking: event name',
+							'core-group'
+						)}
 						value={linkTrackingKey || ''}
 						placeholder={DEFAULT_EVENT_NAME}
 						help={getEventNameHelp(
@@ -85,7 +92,7 @@ export default function LinkTrackingControls({ attributes, setAttributes }) {
 						}
 					/>
 				)}
-			</PanelBody>
-		</InspectorControls>
+			</VStack>
+		</InspectorAdvancedControls>
 	);
 }
