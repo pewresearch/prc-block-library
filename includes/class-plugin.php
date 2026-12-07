@@ -152,7 +152,7 @@ class Plugin {
 		require_once plugin_dir_path( __DIR__ ) . '/includes/pagination/class-pagination.php';
 		// Print engine extracted to plugins/prc-print-engine.
 		require_once plugin_dir_path( __DIR__ ) . '/includes/supports/class-supports.php';
-		require_once plugin_dir_path( __DIR__ ) . '/includes/class-markdown-for-agents-integration.php';
+		require_once plugin_dir_path( __DIR__ ) . '/includes/class-content-for-agents-integration.php';
 		require_once plugin_dir_path( __DIR__ ) . '/includes/class-story-item-topic-label.php';
 
 		// Load blocks.
@@ -268,7 +268,7 @@ class Plugin {
 		new Pagination( $this->get_loader() );
 		// Print engine extracted to plugins/prc-print-engine.
 		new Supports( $this->get_loader() );
-		new Markdown_For_Agents_Integration( $this->get_loader() );
+		new Content_For_Agents_Integration( $this->get_loader() );
 		new Story_Item_Topic_Label( $this->get_loader() );
 	}
 

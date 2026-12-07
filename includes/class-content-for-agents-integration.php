@@ -1,6 +1,6 @@
 <?php
 /**
- * Integration with prc-markdown-for-agents plugin.
+ * Integration with Content for Agents.
  *
  * Registers markdown callbacks for interactive block types (tabs, accordion,
  * timeline, table-of-contents, collapsible, details) so they produce clean,
@@ -12,15 +12,15 @@
 
 namespace PRC\Platform\Blocks;
 
-use PRC\Platform\Markdown_For_Agents\Block_Markdown_Registry;
-use PRC\Platform\Markdown_For_Agents\Markdown_Converter;
+use Content_For_Agents\Block_Markdown_Registry;
+use Content_For_Agents\Markdown_Converter;
 
 /**
- * Connects prc-block-library with prc-markdown-for-agents.
+ * Connects prc-block-library with Content for Agents.
  *
  * @package PRC\Platform\Blocks
  */
-class Markdown_For_Agents_Integration {
+class Content_For_Agents_Integration {
 
 	/**
 	 * Constructor.
@@ -29,17 +29,17 @@ class Markdown_For_Agents_Integration {
 	 */
 	public function __construct( $loader ) {
 		$loader->add_action(
-			'prc_markdown_for_agents_register_block_callbacks',
+			'content_for_agents_register_block_callbacks',
 			$this,
 			'register_block_callbacks'
 		);
-		$loader->add_filter( 'prc_markdown_for_agents_toc_for_post', $this, 'filter_toc_for_post', 10, 2 );
+		$loader->add_filter( 'prc_markdown_toc_for_post', $this, 'filter_toc_for_post', 10, 2 );
 	}
 
 	/**
 	 * Register markdown callbacks for block library blocks.
 	 *
-	 * @hook prc_markdown_for_agents_register_block_callbacks
+	 * @hook content_for_agents_register_block_callbacks
 	 */
 	public function register_block_callbacks() {
 		if ( ! class_exists( Block_Markdown_Registry::class ) ) {
@@ -116,9 +116,9 @@ class Markdown_For_Agents_Integration {
 	 * @return string Markdown image string, optionally with Pandoc attributes.
 	 */
 	public function image_to_markdown( array $block, \WP_Post $post ): string {
-		$attrs     = $block['attrs'] ?? array();
-		$align     = $attrs['align'] ?? null;      // left|right|center|wide|full|null
-		$width     = isset( $attrs['width'] ) ? (int) $attrs['width'] : 0;
+		$attrs      = $block['attrs'] ?? array();
+		$align      = $attrs['align'] ?? null;      // Values: left, right, center, wide, full, or null.
+		$width      = isset( $attrs['width'] ) ? (int) $attrs['width'] : 0;
 		$inner_html = $block['innerHTML'] ?? '';
 
 		// Parse src, alt, and optional link href from the rendered innerHTML.
@@ -147,16 +147,16 @@ class Markdown_For_Agents_Integration {
 		// No alignment — plain markdown image, no annotation needed.
 		if ( null === $align ) {
 			$image_md = sprintf( '![%s](%s)', $alt, $src );
-			return $href ? sprintf( '[![%s](%s)](%s)', $alt, $src, $href ) : $image_md;
+			return '' !== $href ? sprintf( '[![%s](%s)](%s)', $alt, $src, $href ) : $image_md;
 		}
 
-		// Build Pandoc-style attribute list: {.alignright width=280}
+		// Build Pandoc-style attribute list, such as {.alignright width=280}.
 		$pandoc_attrs = array( '.align' . $align );
 
 		if ( in_array( $align, array( 'left', 'right' ), true ) ) {
-			$pandoc_attrs[] = 'width=' . ( $width ?: 280 );
+			$pandoc_attrs[] = 'width=' . ( 0 !== $width ? $width : 280 );
 		} elseif ( 'center' === $align ) {
-			$pandoc_attrs[] = 'width=' . ( $width ?: 400 );
+			$pandoc_attrs[] = 'width=' . ( 0 !== $width ? $width : 400 );
 		}
 
 		$image_md = sprintf( '![%s](%s){%s}', $alt, $src, implode( ' ', $pandoc_attrs ) );
@@ -204,10 +204,15 @@ class Markdown_For_Agents_Integration {
 	 * @param array    $inner_blocks Array of parsed inner block arrays.
 	 * @param \WP_Post $post         The post being converted.
 	 * @return string Markdown string.
+	 * @throws \RuntimeException When the converter fails. The base plugin then renders the whole block as HTML.
 	 */
 	private function convert_inner_blocks( array $inner_blocks, \WP_Post $post ): string {
 		$converter = new Markdown_Converter();
-		return $converter->blocks_to_markdown( $inner_blocks, $post );
+		$markdown  = $converter->blocks_to_markdown( $inner_blocks, $post );
+		if ( is_wp_error( $markdown ) ) {
+			throw new \RuntimeException( esc_html( $markdown->get_error_message() ) );
+		}
+		return $markdown;
 	}
 
 	/**
