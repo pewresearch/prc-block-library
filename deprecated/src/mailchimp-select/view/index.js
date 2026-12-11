@@ -9,7 +9,7 @@ import { store } from '@wordpress/interactivity';
 const NAMESPACE = 'prc-block/mailchimp-select';
 import subscribe from './subscribe';
 
-const { state, actions } = store(NAMESPACE, {
+store(NAMESPACE, {
 	actions: {
 		subscribe: async (fieldsForSubmission) => {
 			// Get the object out of fieldsForSubmission that has the name "emailAddress"
@@ -33,6 +33,7 @@ const { state, actions } = store(NAMESPACE, {
 					return {
 						status: 'success',
 						message:
+							response?.message ||
 							'You have been subscribed to the selected lists.',
 						data: response,
 					};

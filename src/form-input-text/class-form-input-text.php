@@ -106,6 +106,8 @@ class Form_Input_Text {
 			if ( in_array( $input_type, array( 'date', 'time', 'datetime-local' ), true ) ) {
 				$tag->set_attribute( 'data-wp-on--change', $target_store . 'actions.onInputChange' );
 			} else {
+				$tag->set_attribute( 'data-wp-on--input', $target_store . 'actions.onInputChange' );
+				// Stores like Roper's search read `event.key` to run on Enter, which `input` events lack.
 				$tag->set_attribute( 'data-wp-on--keyup', $target_store . 'actions.onInputChange' );
 			}
 			$tag->set_attribute( 'data-wp-on--focus', $target_store . 'actions.onInputFocus' );
@@ -144,7 +146,7 @@ class Form_Input_Text {
 				'value'       => $input_value,
 				'required'    => $input_required,
 				'placeholder' => $input_placeholder,
-				'responseKey' => $response_key ?: null,
+				'responseKey' => $response_key ? $response_key : null,
 				'hidden'      => null,
 				'readOnly'    => $copy_to_clipboard ? true : null,
 				'disabled'    => null,

@@ -100,7 +100,7 @@ class Form_Input_Textarea {
 			// Events.
 			$tag->set_attribute( 'data-wp-on--mouseenter', $target_store . 'actions.onInputMouseEnter' );
 			$tag->set_attribute( 'data-wp-on--mouseleave', $target_store . 'actions.onInputMouseLeave' );
-			$tag->set_attribute( 'data-wp-on--keyup', $target_store . 'actions.onInputChange' );
+			$tag->set_attribute( 'data-wp-on--input', $target_store . 'actions.onInputChange' );
 			$tag->set_attribute( 'data-wp-on--focus', $target_store . 'actions.onInputFocus' );
 			$tag->set_attribute( 'data-wp-on--blur', $target_store . 'actions.onInputBlur' );
 

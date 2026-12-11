@@ -44,7 +44,9 @@ store(NAMESPACE, {
 					.then((response) => {
 						return resolve({
 							status: 'success',
-							message: 'You have been subscribed to the list.',
+							message:
+								response?.message ||
+								'You have been subscribed to the list.',
 							data: response,
 						});
 					})
