@@ -779,7 +779,7 @@ return array(
 								array(
 									'name' => 'core/paragraph',
 									'attributes' => array(
-										'content' => 'Thank you for subscribing!'
+										'content' => 'Thanks. We have your request. If we need anything from you, we will email this address.'
 									)
 								)
 							)

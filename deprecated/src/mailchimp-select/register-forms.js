@@ -46,7 +46,8 @@ export default function registerForms() {
 								[
 									'core/paragraph',
 									{
-										content: 'Thank you for subscribing!',
+										content:
+											'Thanks. We have your request. If we need anything from you, we will email this address.',
 									},
 								],
 							],

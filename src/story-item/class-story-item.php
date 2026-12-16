@@ -431,6 +431,28 @@ class Story_Item {
 	}
 
 	/**
+	 * Static inner markup of a parsed block, as render_story_item receives it for a block with no inner blocks.
+	 *
+	 * @param array $block Parsed block.
+	 * @return string
+	 */
+	private static function parsed_block_content( array $block ): string {
+		if ( ! empty( $block['innerHTML'] ) && is_string( $block['innerHTML'] ) ) {
+			return $block['innerHTML'];
+		}
+		if ( ! empty( $block['innerContent'] ) && is_array( $block['innerContent'] ) ) {
+			$pieces = array();
+			foreach ( $block['innerContent'] as $piece ) {
+				if ( is_string( $piece ) ) {
+					$pieces[] = $piece;
+				}
+			}
+			return implode( '', $pieces );
+		}
+		return '';
+	}
+
+	/**
 	 * Collect story-item blocks with a resolvable postId.
 	 *
 	 * @param array $blocks Parsed blocks.
@@ -446,21 +468,9 @@ class Story_Item {
 				$attrs   = isset( $block['attrs'] ) && is_array( $block['attrs'] ) ? $block['attrs'] : array();
 				$post_id = self::resolve_post_id( $attrs, array() );
 				if ( false !== $post_id ) {
-					$content = '';
-					if ( ! empty( $block['innerHTML'] ) && is_string( $block['innerHTML'] ) ) {
-						$content = $block['innerHTML'];
-					} elseif ( ! empty( $block['innerContent'] ) && is_array( $block['innerContent'] ) ) {
-						$pieces = array();
-						foreach ( $block['innerContent'] as $piece ) {
-							if ( is_string( $piece ) ) {
-								$pieces[] = $piece;
-							}
-						}
-						$content = implode( '', $pieces );
-					}
 					$found[] = array(
 						'attrs'   => $attrs,
-						'content' => $content,
+						'content' => self::parsed_block_content( $block ),
 						'post_id' => $post_id,
 					);
 				}
@@ -470,6 +480,97 @@ class Story_Item {
 			}
 		}
 		return $found;
+	}
+
+	/**
+	 * Collect story-item blocks that take their post from the query loop, not from a fixed postId.
+	 *
+	 * Blocks with inner blocks are skipped: their rendered content is not known before render, so
+	 * their keys could not match and render falls back to the usual per-item cache get.
+	 *
+	 * @param array $blocks Parsed blocks inside a post-template.
+	 * @return array<int, array{attrs: array, content: string}>
+	 */
+	private static function collect_query_loop_story_items( array $blocks ): array {
+		$found = array();
+		foreach ( $blocks as $block ) {
+			if ( ! is_array( $block ) ) {
+				continue;
+			}
+			$inner_blocks = ! empty( $block['innerBlocks'] ) && is_array( $block['innerBlocks'] ) ? $block['innerBlocks'] : array();
+			if ( 'prc-block/story-item' === ( $block['blockName'] ?? '' ) ) {
+				$attrs = isset( $block['attrs'] ) && is_array( $block['attrs'] ) ? $block['attrs'] : array();
+				if ( empty( $inner_blocks ) && false === self::resolve_post_id( $attrs, array() ) ) {
+					$found[] = array(
+						'attrs'   => $attrs,
+						'content' => self::parsed_block_content( $block ),
+					);
+				}
+				continue;
+			}
+			if ( ! empty( $inner_blocks ) ) {
+				$found = array_merge( $found, self::collect_query_loop_story_items( $inner_blocks ) );
+			}
+		}
+		return $found;
+	}
+
+	/**
+	 * Prime versions and markup for every result of an inherited query loop in two batched reads.
+	 *
+	 * A story-item in a post-template reads a version key, then the markup key, for each result.
+	 * Both are known before render: the post IDs come from the main query, and the block
+	 * attributes and content come from the post-template's parsed inner blocks. Cache misses
+	 * are remembered by the object cache's runtime layer, so render does not ask again.
+	 *
+	 * Non-inherited queries are built inside the post-template render and are not primed.
+	 *
+	 * @param array $post_template Parsed core/post-template block.
+	 * @param array $context       Block context of the post-template.
+	 * @return void
+	 */
+	public static function prime_query_loop_items( array $post_template, array $context ): void {
+		if ( is_user_logged_in() || is_preview() ) {
+			return;
+		}
+
+		$query = $context['query'] ?? null;
+		if ( ! is_array( $query ) || empty( $query['inherit'] ) ) {
+			return;
+		}
+
+		$main_query = $GLOBALS['wp_query'] ?? null;
+		if ( ! $main_query instanceof \WP_Query || ! is_array( $main_query->posts ) ) {
+			return;
+		}
+
+		$post_ids = array();
+		foreach ( $main_query->posts as $post ) {
+			if ( $post instanceof \WP_Post && $post->ID > 0 ) {
+				$post_ids[ (int) $post->ID ] = (int) $post->ID;
+			}
+		}
+		$post_ids = array_values( $post_ids );
+
+		$items = self::collect_query_loop_story_items( $post_template['innerBlocks'] ?? array() );
+		if ( empty( $post_ids ) || empty( $items ) ) {
+			return;
+		}
+
+		self::prime_versions( $post_ids );
+
+		$key_context = array();
+		if ( ! empty( $context['queryId'] ) ) {
+			$key_context['queryId'] = $context['queryId'];
+		}
+
+		$keys = array();
+		foreach ( $post_ids as $post_id ) {
+			foreach ( $items as $item ) {
+				$keys[] = self::build_cache_key( $item['attrs'], $item['content'], $key_context, $post_id );
+			}
+		}
+		self::prime_markup( $keys );
 	}
 
 	/**
@@ -542,6 +643,8 @@ class Story_Item {
 	 */
 	public function handle_story_item_query_context_awareness( array $context, array $parsed_block, WP_Block|null $parent_block ) {
 		if ( 'core/post-template' === $parsed_block['blockName'] ) {
+			self::prime_query_loop_items( $parsed_block, $context );
+
 			$query   = $context['query'] ?? null;
 			$include = is_array( $query ) ? ( $query['include'] ?? null ) : null;
 			if ( is_array( $include ) && ! empty( $include ) ) {

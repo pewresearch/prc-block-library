@@ -7,6 +7,8 @@
 
 namespace PRC\Platform\Blocks;
 
+require_once __DIR__ . '/class-mega-menu-template-part-cache.php';
+
 /**
  * Block Name:        Navigation Mega Menu
  * Version:           1.0.0
@@ -37,6 +39,7 @@ class Navigation_Mega_Menu {
 			$loader->add_filter( 'default_wp_template_part_areas', $this, 'mega_menu_template_part_areas', 10, 1 );
 			$loader->add_filter( 'block_core_navigation_listable_blocks', $this, 'enable_mega_menu_list_wrapper', 10, 1 );
 		}
+		Mega_Menu_Template_Part_Cache::register( $loader );
 	}
 
 	/**
@@ -139,9 +142,7 @@ class Navigation_Mega_Menu {
 			return;
 		}
 
-		ob_start();
-		block_template_part( $menu_slug );
-		$mega_menu_template_part = ob_get_clean();
+		$mega_menu_template_part = Mega_Menu_Template_Part_Cache::render( $menu_slug );
 		if ( empty( $mega_menu_template_part ) ) {
 			return;
 		}

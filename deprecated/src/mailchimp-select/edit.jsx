@@ -34,10 +34,7 @@ const DEFAULT_TEMPLATE = [
 				},
 				[],
 			],
-			[
-				'prc-block/form-submit',
-				{}
-			],
+			['prc-block/form-submit', {}],
 			[
 				'prc-block/form-message',
 				{},
@@ -45,7 +42,8 @@ const DEFAULT_TEMPLATE = [
 					[
 						'core/paragraph',
 						{
-							content: 'Thank you for subscribing!',
+							content:
+								'Thanks. We have your request. If we need anything from you, we will email this address.',
 						},
 					],
 				],
@@ -63,8 +61,9 @@ const DEFAULT_TEMPLATE = [
  * @param {Object}   props               Properties passed to the function.
  * @param {Object}   props.attributes    Available block attributes.
  * @param {Function} props.setAttributes Function that updates individual attributes.
+ * @param {string}   props.clientId      Block client ID.
  *
- * @return {WPElement} Element to render.
+ * @return {Element} Element to render.
  */
 export default function Edit({ attributes, setAttributes, clientId }) {
 	const blockProps = useBlockProps();

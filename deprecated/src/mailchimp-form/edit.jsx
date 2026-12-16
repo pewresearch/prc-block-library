@@ -1,7 +1,6 @@
 /**
  * External Dependencies
  */
-import clsx from 'clsx';
 import { getBlockGapSupportValue } from '@prc/functions';
 
 /**
@@ -14,7 +13,6 @@ import { Fragment } from '@wordpress/element';
  * Internal Dependencies
  */
 import Controls from './controls';
-
 
 export default function Edit({ attributes, setAttributes }) {
 	const blockProps = useBlockProps({
@@ -44,10 +42,7 @@ export default function Edit({ attributes, setAttributes }) {
 							placeholder: 'Email Address',
 						},
 					],
-					[
-						'prc-block/form-submit',
-						{}
-					],
+					['prc-block/form-submit', {}],
 					[
 						'prc-block/form-message',
 						{},
@@ -55,12 +50,13 @@ export default function Edit({ attributes, setAttributes }) {
 							[
 								'core/paragraph',
 								{
-									content: 'Thank you for subscribing!',
+									content:
+										'Thanks. We have your request. If we need anything from you, we will email this address.',
 								},
 							],
 						],
 					],
-				]
+				],
 			],
 		],
 	});
