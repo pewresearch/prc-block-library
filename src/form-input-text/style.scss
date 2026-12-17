@@ -10,7 +10,6 @@
 	box-sizing: border-box;
 
 	label,
-	input,
 	input::placeholder {
 		font-size: 1em;
 	}
@@ -27,17 +26,21 @@
 			color 0.1s ease,
 			border-color 0.1s ease;
 		margin: 0;
-		padding: 9px 13px;
-		border: 1px solid transparent;
-		border-color: rgba(0, 0, 0, 0.2);
-		border-radius: var(--wp--custom--border-radius);
 		box-shadow: inset 0 0 0 0 transparent;
 		flex-grow: 1;
-		font-size: inherit;
 		&:focus {
 			outline: none !important;
 			box-shadow: none !important;
 		}
+	}
+
+	// The theme.json textInput element does not match these input types.
+	input:where([type="date"], [type="time"], [type="datetime-local"]) {
+		padding: 9px 13px;
+		border: 1px solid
+			light-dark(rgba(0, 0, 0, 0.2), rgba(255, 255, 255, 0.2));
+		border-radius: var(--wp--custom--border-radius);
+		font-size: inherit;
 	}
 
 	&:where(:has(input[required])) {
