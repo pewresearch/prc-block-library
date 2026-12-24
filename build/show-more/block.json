@@ -64,6 +64,9 @@
   "supports": {
     "anchor": true,
     "html": false,
+    "interactivity": {
+      "interactive": true
+    },
     "color": {
       "background": true,
       "text": true,

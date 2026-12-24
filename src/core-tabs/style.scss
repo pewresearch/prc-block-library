@@ -465,7 +465,7 @@ Core styles for core-tabs block (tab panel content regions).
 	Adds an underline to the active tab label.
 */
 .wp-block-tab-list.is-style-active-underline {
-	border-bottom-color: #eaeaea !important;
+	border-bottom-color: light-dark(#eaeaea, #3a3a3a) !important;
 	padding-bottom: 0 !important;
 
 	button {
@@ -544,23 +544,5 @@ Core styles for core-tabs block (tab panel content regions).
 
 	.wp-block-tab-panel {
 		padding: 1.5em;
-	}
-}
-
-/**
- * Dark color scheme: tab labels, the mobile dropdown trigger, and dropdown items inherit
- * the article's `light-dark()` text color and sit on adaptive `ui-white` surfaces, so they
- * follow dark mode from either the OS or the site toggle. Do not pin them to stable
- * colors here: `prefers-color-scheme` does not see the site toggle, and a pinned
- * white surface reads as black text in dark mode.
- */
-@media (prefers-color-scheme: dark) {
-	.wp-block-tab-list.is-style-active-underline {
-		color: var(--wp--preset--color--ui-text-color);
-		border-bottom-color: var(--wp--preset--color--ui-gray-light) !important;
-
-		button:not([aria-selected="true"]):not(.is-active) {
-			color: var(--wp--preset--color--ui-text-color);
-		}
 	}
 }

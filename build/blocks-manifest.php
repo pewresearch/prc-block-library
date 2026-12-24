@@ -246,6 +246,153 @@ return array(
 			'prc-block-library--additional-color-supports'
 		)
 	),
+	'audience-paths' => array(
+		'$schema' => 'https://schemas.wp.org/trunk/block.json',
+		'apiVersion' => 3,
+		'name' => 'prc-block/audience-paths',
+		'version' => '1.0.0',
+		'title' => 'Audience Paths',
+		'category' => 'design',
+		'description' => 'Guide different kinds of readers to the page that fits them, as a grid of linked cards.',
+		'keywords' => array(
+			'audience',
+			'paths',
+			'onboarding',
+			'cards',
+			'navigation'
+		),
+		'attributes' => array(
+			'eyebrow' => array(
+				'type' => 'string',
+				'default' => 'Choose a starting point'
+			),
+			'title' => array(
+				'type' => 'string',
+				'default' => 'Where do you want to begin?'
+			),
+			'description' => array(
+				'type' => 'string',
+				'default' => 'Follow the path that matches your role.'
+			),
+			'paths' => array(
+				'type' => 'array',
+				'default' => array(
+					array(
+						'title' => 'I am new to the platform',
+						'description' => 'Start with the overview, then learn how the pieces fit together.',
+						'url' => '',
+						'cta' => 'Get started',
+						'iconLibrary' => 'prc',
+						'icon' => 'graduation-cap',
+						'accent' => 'blue',
+						'newTab' => false
+					),
+					array(
+						'title' => 'I build and ship code',
+						'description' => 'Set up your environment, then open your first pull request.',
+						'url' => '',
+						'cta' => 'Start building',
+						'iconLibrary' => 'prc',
+						'icon' => 'code',
+						'accent' => 'gold',
+						'newTab' => false
+					)
+				),
+				'items' => array(
+					'type' => 'object',
+					'properties' => array(
+						'title' => array(
+							'type' => 'string'
+						),
+						'description' => array(
+							'type' => 'string'
+						),
+						'url' => array(
+							'type' => 'string'
+						),
+						'cta' => array(
+							'type' => 'string'
+						),
+						'iconLibrary' => array(
+							'type' => 'string'
+						),
+						'icon' => array(
+							'type' => 'string'
+						),
+						'accent' => array(
+							'type' => 'string'
+						),
+						'newTab' => array(
+							'type' => 'boolean'
+						)
+					)
+				)
+			),
+			'columns' => array(
+				'type' => 'number',
+				'default' => 2
+			),
+			'textAlign' => array(
+				'type' => 'string',
+				'default' => 'left'
+			),
+			'compact' => array(
+				'type' => 'boolean',
+				'default' => false
+			),
+			'showNumbers' => array(
+				'type' => 'boolean',
+				'default' => false
+			),
+			'showIcons' => array(
+				'type' => 'boolean',
+				'default' => true
+			),
+			'showLinks' => array(
+				'type' => 'boolean',
+				'default' => true
+			)
+		),
+		'example' => array(
+			'attributes' => array(
+				'columns' => 2
+			)
+		),
+		'supports' => array(
+			'anchor' => true,
+			'html' => false,
+			'align' => array(
+				'wide',
+				'full'
+			),
+			'color' => array(
+				'background' => true,
+				'text' => true,
+				'link' => false
+			),
+			'spacing' => array(
+				'margin' => array(
+					'top',
+					'bottom'
+				),
+				'padding' => true
+			),
+			'typography' => array(
+				'fontSize' => true
+			),
+			'__experimentalBorder' => array(
+				'color' => true,
+				'radius' => true,
+				'style' => true,
+				'width' => true
+			)
+		),
+		'textdomain' => 'prc-block-library',
+		'editorScript' => 'file:./index.js',
+		'editorStyle' => 'file:./index.css',
+		'style' => 'file:./style-index.css',
+		'render' => 'file:./render.php'
+	),
 	'audio-player' => array(
 		'$schema' => 'https://schemas.wp.org/trunk/block.json',
 		'apiVersion' => 3,
@@ -2256,28 +2403,40 @@ return array(
 				'role' => 'content'
 			),
 			'min' => array(
-				'type' => 'number',
+				'type' => array(
+					'number',
+					'string'
+				),
 				'default' => 0,
 				'source' => 'attribute',
 				'selector' => 'input',
 				'attribute' => 'min'
 			),
 			'max' => array(
-				'type' => 'number',
+				'type' => array(
+					'number',
+					'string'
+				),
 				'default' => 100,
 				'source' => 'attribute',
 				'selector' => 'input',
 				'attribute' => 'max'
 			),
 			'step' => array(
-				'type' => 'number',
+				'type' => array(
+					'number',
+					'string'
+				),
 				'default' => 1,
 				'source' => 'attribute',
 				'selector' => 'input',
 				'attribute' => 'step'
 			),
 			'value' => array(
-				'type' => 'number',
+				'type' => array(
+					'number',
+					'string'
+				),
 				'default' => 50,
 				'source' => 'attribute',
 				'selector' => 'input',
@@ -2875,28 +3034,40 @@ return array(
 				'default' => false
 			),
 			'maxLength' => array(
-				'type' => 'number',
+				'type' => array(
+					'number',
+					'string'
+				),
 				'source' => 'attribute',
 				'selector' => 'textarea',
 				'attribute' => 'maxlength',
 				'default' => 1000
 			),
 			'minLength' => array(
-				'type' => 'number',
+				'type' => array(
+					'number',
+					'string'
+				),
 				'source' => 'attribute',
 				'selector' => 'textarea',
 				'attribute' => 'minlength',
 				'default' => 10
 			),
 			'rows' => array(
-				'type' => 'number',
+				'type' => array(
+					'number',
+					'string'
+				),
 				'source' => 'attribute',
 				'selector' => 'textarea',
 				'attribute' => 'rows',
 				'default' => 4
 			),
 			'cols' => array(
-				'type' => 'number',
+				'type' => array(
+					'number',
+					'string'
+				),
 				'source' => 'attribute',
 				'selector' => 'textarea',
 				'attribute' => 'cols',
@@ -4283,6 +4454,9 @@ return array(
 		'supports' => array(
 			'anchor' => true,
 			'html' => false,
+			'interactivity' => array(
+				'interactive' => true
+			),
 			'color' => array(
 				'background' => true,
 				'text' => true,

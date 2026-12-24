@@ -148,6 +148,7 @@ class Supports {
 	public function generate_styles() {
 		$colors = wp_get_global_settings( array( 'color', 'palette', 'theme' ) );
 		ob_start();
+		// phpcs:disable WordPress.Security.EscapeOutput.OutputNotEscaped -- Slugs come from the theme.json palette and are written into inline CSS.
 		foreach ( $colors as $color ) {
 			$slug = $color['slug'];
 			?>
@@ -161,6 +162,7 @@ class Supports {
 			}
 			<?php
 		}
+		// phpcs:enable WordPress.Security.EscapeOutput.OutputNotEscaped
 		$styles   = ob_get_clean();
 		$minifier = new Minify\CSS( $styles );
 		return $minifier->minify();
@@ -211,9 +213,9 @@ class Supports {
 	/**
 	 * Adds sticky support features to the rendered block.
 	 *
-	 * @hook render_block 101, 2
-	 * @param mixed $block_content
-	 * @param mixed $block
+	 * @hook render_block 100, 2
+	 * @param mixed $block_content Block HTML.
+	 * @param mixed $block         Parsed block.
 	 * @return mixed
 	 */
 	public function add_sticky_support_to_render( $block_content, $block ) {
@@ -222,15 +224,17 @@ class Supports {
 		}
 
 		$is_sticky = ! empty( $block['attrs']['style']['position']['type'] ) && 'sticky' === $block['attrs']['style']['position']['type'];
-		if ( $is_sticky ) {
-			wp_enqueue_style( $this->style_handle );
-			wp_enqueue_script_module(
-				$this->view_script_module_handle,
-				plugins_url( 'build/view.js', __FILE__ ),
-				$this->view_script_module_deps,
-				$this->view_script_module_version
-			);
+		if ( ! $is_sticky ) {
+			return $block_content;
 		}
+
+		wp_enqueue_style( $this->style_handle );
+		wp_enqueue_script_module(
+			$this->view_script_module_handle,
+			plugins_url( 'build/view.js', __FILE__ ),
+			$this->view_script_module_deps,
+			$this->view_script_module_version
+		);
 
 		$has_is_sticky_background_color = array_key_exists( 'isStuckBackground', $block['attrs'] ) && ! empty( $block['attrs']['isStuckBackground'] );
 		$has_is_sticky_text_color       = array_key_exists( 'isStuckText', $block['attrs'] ) && ! empty( $block['attrs']['isStuckText'] );
@@ -238,35 +242,33 @@ class Supports {
 
 		$w = new WP_HTML_Tag_Processor( $block_content );
 		if ( $w->next_tag() ) {
-			if ( $is_sticky ) {
-				// Init sticky script.
-				$is_interactive = $w->get_attribute( 'data-wp-interactive' );
-				if ( ! $is_interactive ) {
-					$w->set_attribute( 'data-wp-interactive', 'prc-block/supports' );
-				}
-				$w->set_attribute( 'data-wp-init---sticky-support', 'prc-block/supports::callbacks.onInit' );
-				$w->set_attribute( 'data-sticky-id', wp_unique_id( 'sticky-' ) );
-				if ( $has_is_sticky_background_color ) {
-					$w->add_class( 'has-sticky-background' );
-					$w->add_class(
-						wp_sprintf(
-							'has-sticky-background-%s-color',
-							esc_attr( $block['attrs']['isStuckBackground'] )
-						)
-					);
-				}
-				if ( $has_is_sticky_text_color ) {
-					$w->add_class( 'has-sticky-text' );
-					$w->add_class(
-						wp_sprintf(
-							'has-sticky-text-%s-color',
-							esc_attr( $block['attrs']['isStuckText'] )
-						)
-					);
-				}
-				if ( $has_is_sticky_box_shadow ) {
-					$w->add_class( 'has-stuck-box-shadow' );
-				}
+			// Init sticky script.
+			$is_interactive = $w->get_attribute( 'data-wp-interactive' );
+			if ( ! $is_interactive ) {
+				$w->set_attribute( 'data-wp-interactive', 'prc-block/supports' );
+			}
+			$w->set_attribute( 'data-wp-init---sticky-support', 'prc-block/supports::callbacks.onInit' );
+			$w->set_attribute( 'data-sticky-id', wp_unique_id( 'sticky-' ) );
+			if ( $has_is_sticky_background_color ) {
+				$w->add_class( 'has-sticky-background' );
+				$w->add_class(
+					wp_sprintf(
+						'has-sticky-background-%s-color',
+						esc_attr( $block['attrs']['isStuckBackground'] )
+					)
+				);
+			}
+			if ( $has_is_sticky_text_color ) {
+				$w->add_class( 'has-sticky-text' );
+				$w->add_class(
+					wp_sprintf(
+						'has-sticky-text-%s-color',
+						esc_attr( $block['attrs']['isStuckText'] )
+					)
+				);
+			}
+			if ( $has_is_sticky_box_shadow ) {
+				$w->add_class( 'has-stuck-box-shadow' );
 			}
 			$block_content = $w->get_updated_html();
 		}

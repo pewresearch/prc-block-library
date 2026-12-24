@@ -274,6 +274,26 @@ class Core_Details {
 	}
 
 	/**
+	 * Build dark-scheme CSS that follows the dark-mode toggle.
+	 *
+	 * `prefers-color-scheme` only reports the OS, so the OS rule yields to
+	 * `data-color-scheme` on <html>, which the toggle and the editor Dark Mode
+	 * Preview set. `:where()` keeps each selector's original specificity.
+	 *
+	 * @param array<string, string> $rules Map of selector to declarations.
+	 * @return string
+	 */
+	private static function get_dark_scheme_css( $rules ) {
+		$os_rules   = '';
+		$attr_rules = '';
+		foreach ( $rules as $selector => $declarations ) {
+			$os_rules   .= sprintf( ':where(:root:not([data-color-scheme="light"])) %s { %s } ', $selector, $declarations );
+			$attr_rules .= sprintf( ':where(:root[data-color-scheme="dark"]) %s { %s } ', $selector, $declarations );
+		}
+		return '@media (prefers-color-scheme: dark) { ' . $os_rules . '} ' . $attr_rules;
+	}
+
+	/**
 	 * Register the block's style assets.
 	 * This is for the front end.
 	 *
@@ -285,7 +305,11 @@ class Core_Details {
 			array(
 				'name'         => 'plus-icon',
 				'label'        => 'Plus/Minus Icon',
-				'inline_style' => '.wp-block-details.is-style-plus-icon > summary { font-weight: bold; } ' . self::get_new_icon_styles( 'plus-icon' ) . '@media (prefers-color-scheme: dark) { .wp-block-details.is-style-plus-icon > summary:after { color: #fff; } }',
+				'inline_style' => '.wp-block-details.is-style-plus-icon > summary { font-weight: bold; } ' . self::get_new_icon_styles( 'plus-icon' ) . self::get_dark_scheme_css(
+					array(
+						'.wp-block-details.is-style-plus-icon > summary:after' => 'color: #fff;',
+					)
+				),
 			)
 		);
 
@@ -295,9 +319,11 @@ class Core_Details {
 			'.wp-block-details.is-style-pew-knight-co-branded > summary:before { display: flex; background-image: url(%s); width: 183px; height: 35px; content: ""; background-repeat: no-repeat; background-size: contain; background-position: center;} .wp-block-details.is-style-pew-knight-co-branded > summary:after { width: 100%% !important; flex-shrink: 1; } .wp-block-details.is-style-pew-knight-co-branded > summary { text-indent: -9999px; }',
 			esc_url( $logo_url_light )
 		);
-		$logo_dark_css  = wp_sprintf(
-			'@media (prefers-color-scheme: dark) { .wp-block-details.is-style-pew-knight-co-branded > summary:before { background-image: url(%s); } .wp-block-details.is-style-pew-knight-co-branded > summary:after { color: #fff; } }',
-			esc_url( $logo_url_dark )
+		$logo_dark_css  = self::get_dark_scheme_css(
+			array(
+				'.wp-block-details.is-style-pew-knight-co-branded > summary:before' => wp_sprintf( 'background-image: url(%s);', esc_url( $logo_url_dark ) ),
+				'.wp-block-details.is-style-pew-knight-co-branded > summary:after' => 'color: #fff;',
+			)
 		);
 
 		register_block_style(

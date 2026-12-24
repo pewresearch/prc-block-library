@@ -1,0 +1,119 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "prc-block/audience-paths",
+	"version": "1.0.0",
+	"title": "Audience Paths",
+	"category": "design",
+	"description": "Guide different kinds of readers to the page that fits them, as a grid of linked cards.",
+	"keywords": ["audience", "paths", "onboarding", "cards", "navigation"],
+	"attributes": {
+		"eyebrow": {
+			"type": "string",
+			"default": "Choose a starting point"
+		},
+		"title": {
+			"type": "string",
+			"default": "Where do you want to begin?"
+		},
+		"description": {
+			"type": "string",
+			"default": "Follow the path that matches your role."
+		},
+		"paths": {
+			"type": "array",
+			"default": [
+				{
+					"title": "I am new to the platform",
+					"description": "Start with the overview, then learn how the pieces fit together.",
+					"url": "",
+					"cta": "Get started",
+					"iconLibrary": "prc",
+					"icon": "graduation-cap",
+					"accent": "blue",
+					"newTab": false
+				},
+				{
+					"title": "I build and ship code",
+					"description": "Set up your environment, then open your first pull request.",
+					"url": "",
+					"cta": "Start building",
+					"iconLibrary": "prc",
+					"icon": "code",
+					"accent": "gold",
+					"newTab": false
+				}
+			],
+			"items": {
+				"type": "object",
+				"properties": {
+					"title": { "type": "string" },
+					"description": { "type": "string" },
+					"url": { "type": "string" },
+					"cta": { "type": "string" },
+					"iconLibrary": { "type": "string" },
+					"icon": { "type": "string" },
+					"accent": { "type": "string" },
+					"newTab": { "type": "boolean" }
+				}
+			}
+		},
+		"columns": {
+			"type": "number",
+			"default": 2
+		},
+		"textAlign": {
+			"type": "string",
+			"default": "left"
+		},
+		"compact": {
+			"type": "boolean",
+			"default": false
+		},
+		"showNumbers": {
+			"type": "boolean",
+			"default": false
+		},
+		"showIcons": {
+			"type": "boolean",
+			"default": true
+		},
+		"showLinks": {
+			"type": "boolean",
+			"default": true
+		}
+	},
+	"example": {
+		"attributes": {
+			"columns": 2
+		}
+	},
+	"supports": {
+		"anchor": true,
+		"html": false,
+		"align": ["wide", "full"],
+		"color": {
+			"background": true,
+			"text": true,
+			"link": false
+		},
+		"spacing": {
+			"margin": ["top", "bottom"],
+			"padding": true
+		},
+		"typography": {
+			"fontSize": true
+		},
+		"__experimentalBorder": {
+			"color": true,
+			"radius": true,
+			"style": true,
+			"width": true
+		}
+	},
+	"textdomain": "prc-block-library",
+	"editorScript": "file:./index.js",
+	"editorStyle": "file:./index.css",
+	"style": "file:./style-index.css",
+	"render": "file:./render.php"
+}

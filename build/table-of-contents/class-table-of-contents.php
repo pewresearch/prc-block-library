@@ -207,7 +207,7 @@ class Table_Of_Contents {
 	 * @param int $current_post_id The current post id.
 	 * @return array
 	 */
-	protected function parse_toc_items( $parent_id, $current_post_id ) {
+	protected static function parse_toc_items( $parent_id, $current_post_id ) {
 		// Always serve the freshest TOC items to logged-in users and during preview
 		// (including public post preview / `_ppp`, which sets is_preview()). Draft
 		// packages change meta frequently; caching would hide updates and can retain
@@ -386,6 +386,65 @@ class Table_Of_Contents {
 	}
 
 	/**
+	 * Whether the package uses parts.
+	 *
+	 * Aligns parts mode with the actual $items shape. The enabled flag alone is
+	 * common on in-progress drafts (toggle on, parts not configured yet); that
+	 * yields flat chapter rows with empty nested chapters. Also, $items may come
+	 * from the prc_toc cache while package_parts meta has since changed — keying
+	 * the template off a fresh meta read would desync list markup from data.
+	 *
+	 * @param int   $parent_id The package (parent) post id.
+	 * @param mixed $items     Items from parse_toc_items().
+	 * @return bool
+	 */
+	protected static function has_parts( $parent_id, $items ) {
+		if ( ! get_post_meta( $parent_id, 'package_parts__enabled', true ) || empty( $items ) || ! is_array( $items ) ) {
+			return false;
+		}
+		foreach ( $items as $item ) {
+			if ( is_array( $item ) && ! empty( $item['chapters'] ) ) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/**
+	 * Label of the active part that lists the post as one of its chapters.
+	 *
+	 * @param array $items   Items from parse_toc_items().
+	 * @param int   $post_id The current post id.
+	 * @return string The part label, or an empty string.
+	 */
+	protected static function find_active_part_label( array $items, $post_id ) {
+		foreach ( $items as $part ) {
+			if ( ! is_array( $part ) || empty( $part['is_active'] ) ) {
+				continue;
+			}
+			$chapters = $part['chapters'] ?? null;
+			if ( is_array( $chapters ) && in_array( $post_id, array_column( $chapters, 'postId' ), true ) ) {
+				return $part['label'];
+			}
+		}
+		return '';
+	}
+
+	/**
+	 * Label of the package part that the post belongs to, as the block's
+	 * `currentlyActivePartLabel` state reports it.
+	 *
+	 * @param int $post_id The current post id.
+	 * @return string The part label, or an empty string when the package has no parts.
+	 */
+	public static function get_active_part_label( $post_id ) {
+		$parent_id = wp_get_post_parent_id( $post_id );
+		$parent_id = 0 === $parent_id ? $post_id : $parent_id;
+		$items     = self::parse_toc_items( $parent_id, $post_id );
+		return self::has_parts( $parent_id, $items ) ? self::find_active_part_label( $items, $post_id ) : '';
+	}
+
+	/**
 	 * Generate color styles using CSS custom properties.
 	 *
 	 * @param array $attributes Block attributes.
@@ -541,45 +600,9 @@ class Table_Of_Contents {
 		$parent_id  = 0 === $parent_id ? $post_id : $parent_id;
 		$attributes = \PRC\Primitives\BlockUtils\get_block_attributes( 'prc-block/table-of-contents', $attributes );
 
-		$items = $this->parse_toc_items( $parent_id, $post_id );
-
-		$parts_enabled = (bool) get_post_meta( $parent_id, 'package_parts__enabled', true );
-		// Align parts mode with the actual $items shape. The enabled flag alone is
-		// common on in-progress drafts (toggle on, parts not configured yet); that
-		// yields flat chapter rows with empty nested chapters. Also, $items may come
-		// from the prc_toc cache while package_parts meta has since changed — keying
-		// the template off a fresh meta read would desync list markup from data.
-		$has_parts_structure = false;
-		if ( ! empty( $items ) && is_array( $items ) ) {
-			foreach ( $items as $item ) {
-				if ( is_array( $item ) && ! empty( $item['chapters'] ) ) {
-					$has_parts_structure = true;
-					break;
-				}
-			}
-		}
-		$parts_enabled = $parts_enabled && $has_parts_structure;
-		$currently_active_part_label = '';
-		if ( $parts_enabled && ! empty( $items ) ) {
-			$currently_active_part = array_filter(
-				$items,
-				function ( $part ) use ( $post_id ) {
-					if ( ! is_array( $part ) || empty( $part['is_active'] ) ) {
-						return false;
-					}
-					$chapters = $part['chapters'] ?? null;
-					if ( ! is_array( $chapters ) ) {
-						return false;
-					}
-					return in_array( $post_id, array_column( $chapters, 'postId' ), true );
-				}
-			);
-			if ( ! empty( $currently_active_part ) ) {
-				$currently_active_part       = array_values( $currently_active_part );
-				$currently_active_part       = array_shift( $currently_active_part );
-				$currently_active_part_label = $currently_active_part['label'];
-			}
-		}
+		$items                       = self::parse_toc_items( $parent_id, $post_id );
+		$parts_enabled               = self::has_parts( $parent_id, $items );
+		$currently_active_part_label = $parts_enabled ? self::find_active_part_label( $items, $post_id ) : '';
 
 		wp_interactivity_state(
 			'prc-block/table-of-contents',

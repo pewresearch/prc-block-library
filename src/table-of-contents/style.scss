@@ -123,8 +123,18 @@
 	}
 }
 
+// `prefers-color-scheme` never sees the dark-mode-toggle block, so the OS rule
+// yields to `data-color-scheme` on <html>, which the toggle sets.
+$toc-caret: ".wp-block-prc-block-table-of-contents details > summary:before";
+
 @media (prefers-color-scheme: dark) {
-	body.logged-in .wp-block-prc-block-table-of-contents details > summary:before {
+	:where(:root:not([data-color-scheme="light"]))
+		body.logged-in
+		#{$toc-caret} {
 		filter: invert(1);
 	}
+}
+
+:where(:root[data-color-scheme="dark"]) body.logged-in #{$toc-caret} {
+	filter: invert(1);
 }

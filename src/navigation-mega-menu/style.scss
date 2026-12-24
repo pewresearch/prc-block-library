@@ -225,18 +225,32 @@
 /**
  * Dark mode overrides for active state.
  * Scoped to logged-in users to match PRC dark mode beta.
+ * `prefers-color-scheme` never sees the dark-mode-toggle block, so the OS rule
+ * yields to `data-color-scheme` on <html>, which the toggle sets.
  */
+@mixin dark-active-overrides {
+	// Override inline custom properties with dark mode compatible colors.
+	--menu-item-active-bg: var(
+		--wp--preset--color--ui-gray-dark,
+		rgba(255, 255, 255, 0.1)
+	);
+	--menu-item-active-text: var(--wp--preset--color--ui-white, #f0f0f0);
+	--menu-active-border: var(
+		--wp--preset--color--ui-gray-medium,
+		rgba(255, 255, 255, 0.2)
+	);
+}
+
 @media (prefers-color-scheme: dark) {
-	body.logged-in .wp-block-prc-block-navigation-mega-menu.is-active {
-		// Override inline custom properties with dark mode compatible colors.
-		--menu-item-active-bg: var(
-			--wp--preset--color--ui-gray-dark,
-			rgba(255, 255, 255, 0.1)
-		);
-		--menu-item-active-text: var(--wp--preset--color--ui-white, #f0f0f0);
-		--menu-active-border: var(
-			--wp--preset--color--ui-gray-medium,
-			rgba(255, 255, 255, 0.2)
-		);
+	:where(:root:not([data-color-scheme="light"]))
+		body.logged-in
+		.wp-block-prc-block-navigation-mega-menu.is-active {
+		@include dark-active-overrides;
 	}
+}
+
+:where(:root[data-color-scheme="dark"])
+	body.logged-in
+	.wp-block-prc-block-navigation-mega-menu.is-active {
+	@include dark-active-overrides;
 }

@@ -17,6 +17,7 @@ import {
 	hasMoreOptions,
 	shouldAdvanceWindow,
 } from './visible-options';
+import { displayValue } from './display-value';
 
 const TAP_MOVE_PX = 8;
 
@@ -93,7 +94,7 @@ const { state, actions } = store('prc-block/form-input-select', {
 			if (!id || !state[id]) {
 				return false;
 			}
-			return state[id].isDisabled || false;
+			return state[id].disabled || false;
 		},
 		get isInputReadonly() {
 			const context = getContext();
@@ -126,7 +127,7 @@ const { state, actions } = store('prc-block/form-input-select', {
 			if (state[id].isOpen) {
 				return searchTerm ?? '';
 			}
-			return state[id].value || '';
+			return displayValue(state[id].options, state[id].value);
 		},
 		get inputPlaceholder() {
 			const context = getContext();
@@ -169,9 +170,13 @@ const { state, actions } = store('prc-block/form-input-select', {
 		},
 	},
 	actions: {
+		// For code that has to write the input text itself, outside the binding.
+		getDisplayValue: (id) =>
+			displayValue(state[id]?.options, state[id]?.value),
 		hoistValueToTargetState: (fieldId, targetNamespace) => {
 			// Hoist value up to the target namespace.
-			const { state: targetState } = store(targetNamespace);
+			const { state: targetState, actions: targetActions } =
+				store(targetNamespace);
 			if (!targetState) {
 				return;
 			}
@@ -193,6 +198,7 @@ const { state, actions } = store('prc-block/form-input-select', {
 			targetState.formFields = formFields.map((field) =>
 				field.id === fieldId ? formField : field
 			);
+			targetActions?.saveDraft?.();
 		},
 		onInputKeyDown: withSyncEvent((event) => {
 			const { activeIndex, id, targetNamespace, allowSearch } =
@@ -226,15 +232,13 @@ const { state, actions } = store('prc-block/form-input-select', {
 				event.stopPropagation();
 				const { inputOptions } = state;
 				if (inputOptions && inputOptions[activeIndex]) {
-					const { label, value, disabled } =
-						inputOptions[activeIndex];
+					const { value, disabled } = inputOptions[activeIndex];
 					if (disabled) {
 						return;
 					}
 
 					getContext().searchTerm = '';
 					state[id].value = value;
-					state[id].label = label;
 					state[id].isOpen = false;
 
 					actions.hoistValueToTargetState(id, targetNamespace);
@@ -308,7 +312,6 @@ const { state, actions } = store('prc-block/form-input-select', {
 			context.activeIndex = 0;
 			context.listWindow = null;
 			state[id].value = '';
-			state[id].label = '';
 			state[id].isOpen = false;
 			actions.hoistValueToTargetState(id, targetNamespace);
 		}),
@@ -394,17 +397,11 @@ const { state, actions } = store('prc-block/form-input-select', {
 				(target && typeof target.getAttribute === 'function'
 					? target.getAttribute('data-ref-value')
 					: null);
-			const label =
-				option.label ??
-				(typeof target?.textContent === 'string'
-					? target.textContent.trim()
-					: '');
 			if (option.disabled || null === value || undefined === value) {
 				return;
 			}
 			context.searchTerm = '';
 			state[id].value = value;
-			state[id].label = label;
 			state[id].isOpen = false;
 
 			actions.hoistValueToTargetState(id, targetNamespace);

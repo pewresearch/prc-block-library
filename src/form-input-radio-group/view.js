@@ -1,15 +1,15 @@
+/* eslint-disable no-console -- authoring mistakes are reported in the console. */
 /**
  * WordPress Dependencies
  */
 import {
 	store,
-	withScope,
 	withSyncEvent,
 	getElement,
 	getContext,
 } from '@wordpress/interactivity';
 
-const { state, actions } = store('prc-block/form-input-radio-group', {
+const { state } = store('prc-block/form-input-radio-group', {
 	state: {
 		get isInputChecked() {
 			const { attributes } = getElement();
@@ -31,7 +31,7 @@ const { state, actions } = store('prc-block/form-input-radio-group', {
 		},
 	},
 	actions: {
-		onInputCheckboxClick: withSyncEvent((event) => {
+		onInputCheckboxClick: withSyncEvent(() => {
 			const context = getContext();
 			const { targetNamespace, id: blockId, fields } = context;
 			if (!targetNamespace || !blockId) {
@@ -130,9 +130,13 @@ const { state, actions } = store('prc-block/form-input-radio-group', {
 					return field;
 				}
 			);
-			const snapshot = existingStoreState;
-
 			existingStoreState.formFields = updatedParentFields;
+
+			// Only a click sets context.value. Saving on mount would
+			// overwrite the draft before the form restores it.
+			if (null !== context.value && null !== value) {
+				targetStore.actions?.saveDraft?.();
+			}
 		},
 	},
 });

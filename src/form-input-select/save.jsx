@@ -21,6 +21,7 @@ export default function Save({ attributes }) {
 		displayLabel,
 		placeholder,
 		required,
+		disabled,
 		value,
 		metadata,
 		className,
@@ -57,6 +58,9 @@ export default function Save({ attributes }) {
 	};
 	if (required) {
 		inputProps.required = true;
+	}
+	if (disabled) {
+		inputProps.disabled = true;
 	}
 
 	const blockColorClassnames = [];

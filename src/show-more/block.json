@@ -64,6 +64,9 @@
 	"supports": {
 		"anchor": true,
 		"html": false,
+		"interactivity": {
+			"interactive": true
+		},
 		"color": {
 			"background": true,
 			"text": true,
@@ -71,10 +74,7 @@
 		},
 		"spacing": {
 			"blockGap": true,
-			"margin": [
-				"top",
-				"bottom"
-			],
+			"margin": ["top", "bottom"],
 			"padding": true,
 			"__experimentalDefaultControls": {
 				"padding": true

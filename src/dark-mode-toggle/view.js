@@ -45,16 +45,20 @@ function writePreference(value) {
  * preference is null, the inline style is cleared so the OS default takes
  * over (the theme declares `color-scheme: light dark` at :root).
  *
+ * `color-scheme` drives `light-dark()`. `data-color-scheme` is for the rules
+ * `light-dark()` cannot express (filters, images), because
+ * `prefers-color-scheme` media queries only ever see the OS.
+ *
  * @param {'light' | 'dark' | null} preference Effective preference to apply.
  */
 function applyScheme(preference) {
 	const root = document.documentElement;
-	if (preference === 'light') {
-		root.style.colorScheme = 'only light';
-	} else if (preference === 'dark') {
-		root.style.colorScheme = 'only dark';
+	if (preference === 'light' || preference === 'dark') {
+		root.style.colorScheme = `only ${preference}`;
+		root.dataset.colorScheme = preference;
 	} else {
 		root.style.colorScheme = '';
+		delete root.dataset.colorScheme;
 	}
 }
 

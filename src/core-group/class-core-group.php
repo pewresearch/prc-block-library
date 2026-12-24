@@ -90,8 +90,10 @@ class Core_Group {
 			$loader->add_action( 'enqueue_block_editor_assets', $this, 'register_editor_assets' );
 			$loader->add_action( 'enqueue_block_assets', $this, 'register_editor_style' );
 			$loader->add_filter( 'block_type_metadata_settings', $this, 'add_settings', 100, 2 );
-			$loader->add_filter( 'render_block', $this, 'render', 100, 2 );
-			$loader->add_filter( 'render_block', $this, 'render_link_tracking', 110, 2 );
+			// Before the other render_block_core/group filters (priority 10), so the
+			// wrapper edits keep the order they had on the generic render_block hook.
+			$loader->add_filter( 'render_block_core/group', $this, 'render', 5, 2 );
+			$loader->add_filter( 'render_block_core/group', $this, 'render_link_tracking', 6, 2 );
 			$loader->add_filter( 'render_block', $this, 'render_grid_child', 20, 2 );
 		}
 	}
@@ -157,7 +159,12 @@ class Core_Group {
 	 */
 	public function add_settings( array $settings, array $metadata ) {
 		if ( 'core/group' === $metadata['name'] ) {
-			$settings['supports']['interactivity'] = true;
+			// Not `interactive`: an interactive group becomes the Interactivity API
+			// root, and core then runs directive processing over its whole subtree,
+			// which is most of the page. Blocks that emit directives declare
+			// interactivity themselves. The grid divider and link tracking directives
+			// on the group wrapper need no server-side processing.
+			$settings['supports']['interactivity'] = array( 'clientNavigation' => true );
 			$settings['uses_context']              = array_merge(
 				array_key_exists( 'uses_context', $settings ) ? $settings['uses_context'] : array(),
 				array(
@@ -215,13 +222,13 @@ class Core_Group {
 	 * Render the core/group block
 	 * Adds interior divider support and enqueues necessary styles.
 	 *
-	 * @hook render_block 100, 2
+	 * @hook render_block_core/group 5, 2
 	 * @param string $block_content Rendered block HTML.
 	 * @param array  $block         Parsed block.
 	 * @return string Updated HTML.
 	 */
 	public function render( $block_content, $block ) {
-		if ( 'core/group' !== $block['blockName'] || is_admin() ) {
+		if ( is_admin() ) {
 			return $block_content;
 		}
 		// Ensure group styles enqueued.
@@ -308,13 +315,13 @@ class Core_Group {
 	 * Runs after render() so the grid divider `isStacked` context is already on
 	 * the wrapper; the tracking keys are merged into that context.
 	 *
-	 * @hook render_block 110, 2
+	 * @hook render_block_core/group 6, 2
 	 * @param string $block_content Rendered block HTML.
 	 * @param array  $block         Parsed block.
 	 * @return string Updated HTML.
 	 */
 	public function render_link_tracking( $block_content, $block ) {
-		if ( 'core/group' !== $block['blockName'] || is_admin() || empty( $block_content ) ) {
+		if ( is_admin() || empty( $block_content ) ) {
 			return $block_content;
 		}
 		$service = $block['attrs']['linkTrackingService'] ?? '';

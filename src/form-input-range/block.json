@@ -18,28 +18,28 @@
 			"role": "content"
 		},
 		"min": {
-			"type": "number",
+			"type": ["number", "string"],
 			"default": 0,
 			"source": "attribute",
 			"selector": "input",
 			"attribute": "min"
 		},
 		"max": {
-			"type": "number",
+			"type": ["number", "string"],
 			"default": 100,
 			"source": "attribute",
 			"selector": "input",
 			"attribute": "max"
 		},
 		"step": {
-			"type": "number",
+			"type": ["number", "string"],
 			"default": 1,
 			"source": "attribute",
 			"selector": "input",
 			"attribute": "step"
 		},
 		"value": {
-			"type": "number",
+			"type": ["number", "string"],
 			"default": 50,
 			"source": "attribute",
 			"selector": "input",
@@ -55,19 +55,12 @@
 		},
 		"outputFormat": {
 			"type": "string",
-			"enum": [
-				"number",
-				"currency",
-				"percentage"
-			],
+			"enum": ["number", "currency", "percentage"],
 			"default": "number"
 		},
 		"orientation": {
 			"type": "string",
-			"enum": [
-				"horizontal",
-				"vertical"
-			],
+			"enum": ["horizontal", "vertical"],
 			"default": "horizontal"
 		},
 		"required": {

@@ -5,12 +5,7 @@
 	"version": "1.0.0",
 	"title": "Input Textarea Field",
 	"description": "A primitive `<textarea>` element.",
-	"keywords": [
-		"textarea",
-		"form",
-		"input",
-		"field"
-	],
+	"keywords": ["textarea", "form", "input", "field"],
 	"category": "forms",
 	"attributes": {
 		"displayLabel": {
@@ -42,28 +37,28 @@
 			"default": false
 		},
 		"maxLength": {
-			"type": "number",
+			"type": ["number", "string"],
 			"source": "attribute",
 			"selector": "textarea",
 			"attribute": "maxlength",
 			"default": 1000
 		},
 		"minLength": {
-			"type": "number",
+			"type": ["number", "string"],
 			"source": "attribute",
 			"selector": "textarea",
 			"attribute": "minlength",
 			"default": 10
 		},
 		"rows": {
-			"type": "number",
+			"type": ["number", "string"],
 			"source": "attribute",
 			"selector": "textarea",
 			"attribute": "rows",
 			"default": 4
 		},
 		"cols": {
-			"type": "number",
+			"type": ["number", "string"],
 			"source": "attribute",
 			"selector": "textarea",
 			"attribute": "cols",
@@ -74,11 +69,7 @@
 			"source": "attribute",
 			"selector": "textarea",
 			"attribute": "wrap",
-			"enum": [
-				"hard",
-				"soft",
-				"off"
-			]
+			"enum": ["hard", "soft", "off"]
 		}
 	},
 	"example": {

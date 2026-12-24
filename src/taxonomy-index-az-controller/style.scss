@@ -1,5 +1,5 @@
 .wp-block-prc-block-taxonomy-index-az-controller {
-    .wp-block-prc-block-taxonomy-index-az-controller--list {
+	.wp-block-prc-block-taxonomy-index-az-controller--list {
 		display: flex;
 		flex-direction: row;
 		list-style: none;
@@ -36,19 +36,22 @@
 		border-bottom: 1px solid var(--wp--preset--color--gray-light);
 	}
 
-	.wp-block-prc-block-grid-column .wp-block-prc-block-taxonomy-index-az-list:last-child {
+	.wp-block-prc-block-grid-column
+		.wp-block-prc-block-taxonomy-index-az-list:last-child {
 		border-bottom: none;
 	}
 }
 
+// `prefers-color-scheme` never sees the dark-mode-toggle block, so the OS rule
+// yields to `data-color-scheme` on <html>, which the toggle sets.
+$az-link: ".wp-block-prc-block-taxonomy-index-az-controller ul.wp-block-prc-block-taxonomy-index-az-controller--list li a";
+
 @media (prefers-color-scheme: dark) {
-	body.logged-in .wp-block-prc-block-taxonomy-index-az-controller {
-		ul.wp-block-prc-block-taxonomy-index-az-controller--list {
-			li {
-				a {
-					color: var(--wp--preset--color--ui-text-color) !important;
-				}
-			}
-		}
+	:where(:root:not([data-color-scheme="light"])) body.logged-in #{$az-link} {
+		color: var(--wp--preset--color--ui-text-color) !important;
 	}
+}
+
+:where(:root[data-color-scheme="dark"]) body.logged-in #{$az-link} {
+	color: var(--wp--preset--color--ui-text-color) !important;
 }

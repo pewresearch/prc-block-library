@@ -313,6 +313,7 @@ class Plugin {
 		new Animation( $this->get_loader() );
 		new Attachments_List( $this->get_loader() );
 		new Attachments_Pagination( $this->get_loader() );
+		new Audience_Paths( $this->get_loader() );
 		new Audio_Player( $this->get_loader() );
 		new Breadcrumbs( $this->get_loader() );
 		new Card( $this->get_loader() );

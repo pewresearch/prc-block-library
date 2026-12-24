@@ -40,6 +40,19 @@
 	}
 
 	/**
+	Disabled field styling
+	*/
+	&:has(input[disabled]) {
+		opacity: 0.5;
+		label,
+		input,
+		button,
+		.wp-block-prc-block-form-input-select__input {
+			cursor: not-allowed;
+		}
+	}
+
+	/**
 	Input styling
 	*/
 	.wp-block-prc-block-form-input-select__input {

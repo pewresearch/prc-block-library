@@ -248,7 +248,13 @@ class Form_Input_Select {
 			wp_interactivity_state(
 				'prc-block/form-input-select',
 				array(
-					$block_id => array(
+					// Without a server value, directive processing removes the saved `disabled` attribute.
+					'isInputDisabled' => function () {
+						$context = wp_interactivity_get_context();
+						$state   = wp_interactivity_state( 'prc-block/form-input-select' );
+						return (bool) ( $state[ $context['id'] ?? '' ]['disabled'] ?? false );
+					},
+					$block_id         => array(
 						'isOpen'      => false,
 						'name'        => $input_name,
 						'label'       => $label_text,
@@ -292,14 +298,19 @@ class Form_Input_Select {
 			);
 		}
 
+		// The buttons open and clear the list, so they follow the input's disabled state.
+		// A subsuming parent owns that state and keeps control of the buttons.
+		$button_bindings = $has_subsumption ? '' : ' data-wp-bind--disabled="state.isInputDisabled"';
+
 		// Options list, clear button, and dropdown arrow.
 		$options_list_template = wp_sprintf(
-			'<div class="prc-block-form-input-select__icon-wrapper"><button class="wp-block-prc-block-form-input-select__clear-button" data-wp-on--click="actions.onInputClearButtonClick" data-wp-bind--hidden="!state.hasClearIcon" type="button">%4$s</button><button class="wp-block-prc-block-form-input-select__dropdown-arrow" data-wp-on--click="actions.onDropdownArrowClick" data-wp-class--is-open="context.isOpen" type="button">%5$s</button></div><ul role="listbox" id="dropdown-list-%1$s" class="wp-block-prc-block-form-input-select__list" data-wp-on-async--scroll="actions.onListScroll"><template data-wp-each--option="%2$s" data-wp-each-key="context.option.value">%3$s</template></ul>',
+			'<div class="prc-block-form-input-select__icon-wrapper"><button class="wp-block-prc-block-form-input-select__clear-button" data-wp-on--click="actions.onInputClearButtonClick" data-wp-bind--hidden="!state.hasClearIcon" type="button"%6$s>%4$s</button><button class="wp-block-prc-block-form-input-select__dropdown-arrow" data-wp-on--click="actions.onDropdownArrowClick" data-wp-class--is-open="context.isOpen" type="button"%6$s>%5$s</button></div><ul role="listbox" id="dropdown-list-%1$s" class="wp-block-prc-block-form-input-select__list" data-wp-on-async--scroll="actions.onListScroll"><template data-wp-each--option="%2$s" data-wp-each-key="context.option.value">%3$s</template></ul>',
 			$block_id,
 			'state.inputOptions',
 			'<li role="option" data-wp-on--pointerdown="actions.onInputOptionPointerDown" data-wp-on--pointerup="actions.onInputOptionPointerUp" data-wp-on--click="actions.onInputOptionClick" data-wp-text="context.option.label" data-wp-bind--data-ref-value="context.option.value" data-wp-bind--disabled="context.option.disabled" ></li>',
 			\PRC\Platform\Icons\render( 'prc', 'circle-xmark' ),
 			\PRC\Platform\Icons\render( 'prc', 'chevron-down' ),
+			$button_bindings,
 		);
 
 		return str_replace( '<div class="prc-block-form-input-select__list__placeholder"></div>', $options_list_template, $content );

@@ -87,6 +87,8 @@ The included `style.scss` provides:
 
 - **Dynamic Inline Styles**: PHP generates and injects inline styles for divider colors and sticky backgrounds based on global theme palette.
 - **Block Rendering**: The block's render callback ensures all enhancements are reflected on the frontend.
+- **Not an Interactivity API root**: `add_settings()` sets `supports.interactivity` to `{ "clientNavigation": true }` and leaves `interactive` off. An interactive group becomes the root, and core then runs `wp_interactivity_process_directives()` over its whole subtree. On most pages that is nearly the whole document. The grid divider and link tracking directives on the group wrapper are evaluated by the browser, so they need no server pass. A block inside a group that emits server-evaluated directives must declare interactivity itself. See [Interactivity roots](../../../../docs/development-guidelines.md#interactivity-api-roots-and-server-directive-processing).
+- **Render filters**: `render()` and `render_link_tracking()` run on `render_block_core/group` at priority 5 and 6, so they run before other `core/group` filters (priority 10) and skip other block types.
 
 ---
 

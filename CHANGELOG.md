@@ -1,5 +1,11 @@
 # @prc/block-library
 
+## 4.8.5
+
+### Patch Changes
+
+- e0549a7: The Input Text Field and Textarea blocks now take their border, radius, padding, and font size from the theme's text input styles, so Global Styles changes apply to them. Date and time inputs keep the same look.
+
 ## 4.7.0
 
 ### Minor Changes

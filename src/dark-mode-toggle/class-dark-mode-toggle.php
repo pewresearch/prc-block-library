@@ -34,7 +34,23 @@ class Dark_Mode_Toggle {
 	public function init( $loader = null ) {
 		if ( null !== $loader ) {
 			$loader->add_action( 'init', $this, 'block_init' );
+			$loader->add_action( 'wp_head', $this, 'print_preference_script', 1 );
 		}
+	}
+
+	/**
+	 * Apply the visitor's stored color-scheme choice before first paint.
+	 *
+	 * Mirrors `applyScheme()` in view.js. It runs on every front-end page,
+	 * including the print view, because the toggle usually sits in a template
+	 * part and pages without it must still honor the stored choice.
+	 *
+	 * @hook wp_head
+	 */
+	public function print_preference_script() {
+		wp_print_inline_script_tag(
+			"try{var p=localStorage.getItem('prc-color-scheme-preference');if(p==='light'||p==='dark'){var r=document.documentElement;r.style.colorScheme='only '+p;r.dataset.colorScheme=p;}}catch(e){}"
+		);
 	}
 
 	/**

@@ -2,15 +2,21 @@
  * Black caret SVGs on summary::after need inverting when the UI is in dark mode.
  * Plus-icon and Knight styles use mask + currentColor (badge disk) instead.
  * Scoped to logged-in users to match PRC dark mode beta (see pew-knight-co-branded).
+ * `prefers-color-scheme` never sees the dark-mode-toggle block, so the OS rule
+ * yields to `data-color-scheme` on <html>, which the toggle sets.
  */
+$details-caret: ".wp-block-details:not(.is-style-plus-icon):not(.is-style-pew-knight-co-branded) > summary::after";
+
 @media (prefers-color-scheme: dark) {
-	body.logged-in
-		.wp-block-details:not(.is-style-plus-icon):not(
-			.is-style-pew-knight-co-branded
-		)
-		> summary::after {
+	:where(:root:not([data-color-scheme="light"]))
+		body.logged-in
+		#{$details-caret} {
 		filter: invert(1);
 	}
+}
+
+:where(:root[data-color-scheme="dark"]) body.logged-in #{$details-caret} {
+	filter: invert(1);
 }
 
 // Subsection headings must stay smaller than the details summary title (1rem).

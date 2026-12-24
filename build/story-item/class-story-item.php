@@ -84,6 +84,13 @@ class Story_Item {
 	private static $primed_page = false;
 
 	/**
+	 * Blocks parsed by the last prime, kept for the next parse_blocks() call only.
+	 *
+	 * @var array{content: string, blocks: array}|null
+	 */
+	private static $parsed_handoff = null;
+
+	/**
 	 * Constructor
 	 *
 	 * @param mixed $loader Loader.
@@ -91,6 +98,7 @@ class Story_Item {
 	public function __construct( $loader ) {
 		require_once __DIR__ . '/class-story-item-api.php';
 		require_once __DIR__ . '/class-story-item-email.php';
+		require_once __DIR__ . '/class-story-item-block-parser.php';
 
 		$this->init( $loader );
 	}
@@ -106,6 +114,7 @@ class Story_Item {
 			$loader->add_action( 'plugins_loaded', $this, 'register_wp_ai_features', 11 );
 			$loader->add_action( 'init', $this, 'block_init' );
 			$loader->add_filter( 'the_content', $this, 'prime_from_content', 8, 1 );
+			$loader->add_filter( 'block_parser_class', $this, 'use_handoff_parser', PHP_INT_MAX, 1 );
 			$loader->add_filter( 'render_block_context', $this, 'handle_story_item_query_context_awareness', 100, 3 );
 			$loader->add_action( 'prc_platform_on_update', $this, 'clear_cache_on_update', 10, 1 );
 			$loader->add_filter( 'prc_email_builder_sibling_separator', Story_Item_Email::class, 'sibling_separator', 10, 3 );
@@ -394,7 +403,19 @@ class Story_Item {
 			return;
 		}
 
-		$collected = self::collect_story_item_blocks( parse_blocks( $content ) );
+		// Every story-item block delimiter contains this exact string.
+		if ( ! str_contains( $content, 'wp:prc-block/story-item' ) ) {
+			return;
+		}
+
+		self::$parsed_handoff = null;
+		$blocks               = parse_blocks( $content );
+		self::$parsed_handoff = array(
+			'content' => $content,
+			'blocks'  => $blocks,
+		);
+
+		$collected = self::collect_story_item_blocks( $blocks );
 		if ( empty( $collected ) ) {
 			return;
 		}
@@ -428,6 +449,37 @@ class Story_Item {
 	public function prime_from_content( string $content ): string {
 		self::maybe_prime_page_story_items( $content );
 		return $content;
+	}
+
+	/**
+	 * Swap in the handoff parser while a primed parse is waiting for do_blocks().
+	 *
+	 * Leaves any non-core parser class alone.
+	 *
+	 * @hook block_parser_class PHP_INT_MAX
+	 * @param string $parser_class Block parser class name.
+	 * @return string
+	 */
+	public function use_handoff_parser( $parser_class ) {
+		if ( null === self::$parsed_handoff || 'WP_Block_Parser' !== $parser_class ) {
+			return $parser_class;
+		}
+		return Story_Item_Block_Parser::class;
+	}
+
+	/**
+	 * Take the primed blocks for a document. The handoff is cleared on every call.
+	 *
+	 * @param string $document Document being parsed.
+	 * @return array|null Parsed blocks when $document is the primed content, otherwise null.
+	 */
+	public static function take_parsed_blocks( $document ): ?array {
+		$handoff              = self::$parsed_handoff;
+		self::$parsed_handoff = null;
+		if ( null === $handoff || $handoff['content'] !== $document ) {
+			return null;
+		}
+		return $handoff['blocks'];
 	}
 
 	/**

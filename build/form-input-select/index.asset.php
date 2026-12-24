@@ -1,1 +1,1 @@
-<?php return array('dependencies' => array('prc-controls', 'react-jsx-runtime', 'wp-block-editor', 'wp-blocks', 'wp-components', 'wp-element', 'wp-i18n', 'wp-primitives'), 'version' => '8cc57f7d482aeb1e99ec');
+<?php return array('dependencies' => array('prc-controls', 'react-jsx-runtime', 'wp-block-editor', 'wp-blocks', 'wp-components', 'wp-element', 'wp-i18n', 'wp-primitives'), 'version' => 'ee1d630e9f917b338aaa');

@@ -51,13 +51,56 @@ class Form_Input_Range {
 
 		switch ( $format ) {
 			case 'currency':
-				return '$' . number_format( (float) $value, 2 );
+				// The sign goes before the symbol, as Intl.NumberFormat prints it in the browser.
+				return ( (float) $value < 0 ? '-' : '' ) . '$' . number_format( abs( (float) $value ), 2 );
 			case 'percentage':
 				return $value . '%';
 			case 'number':
 			default:
 				return (string) $value;
 		}
+	}
+
+	/**
+	 * Find the range field that the element being processed belongs to.
+	 *
+	 * @param string $target_namespace Store namespace that holds the form fields.
+	 * @param string $id_attribute     Element attribute that holds the field ID.
+	 * @return array|null The field, or null when the element is not part of a range field.
+	 */
+	private function find_range_field( $target_namespace, $id_attribute ) {
+		$element = wp_interactivity_get_element();
+		$id      = $element['attributes'][ $id_attribute ] ?? null;
+		foreach ( wp_interactivity_state( $target_namespace )['formFields'] ?? array() as $field ) {
+			if ( 'range' === $field['type'] && $field['id'] === $id ) {
+				return $field;
+			}
+		}
+		return null;
+	}
+
+	/**
+	 * Give server directive processing the range values. Without them it removes
+	 * the saved output text and input value.
+	 *
+	 * Other input types share these state names, so both return null for them.
+	 *
+	 * @param string $target_namespace Store namespace that holds the form fields.
+	 */
+	private function register_derived_state( $target_namespace ) {
+		$derived_state = array(
+			'inputValue'          => function () use ( $target_namespace ) {
+				return $this->find_range_field( $target_namespace, 'id' )['value'] ?? null;
+			},
+			'formattedInputValue' => function () use ( $target_namespace ) {
+				$field = $this->find_range_field( $target_namespace, 'for' );
+				return $field ? $this->format_value( $field['value'], $field['outputFormat'] ) : null;
+			},
+		);
+		wp_interactivity_state(
+			$target_namespace,
+			array_diff_key( $derived_state, wp_interactivity_state( $target_namespace ) )
+		);
 	}
 
 	/**
@@ -159,6 +202,7 @@ class Form_Input_Range {
 		// Update the output element if displayValue is true.
 		if ( true === $attributes['displayValue'] && $tag->next_tag( 'output' ) ) {
 			$tag->set_attribute( 'data-wp-text', $target_store . 'state.formattedInputValue' );
+			$tag->set_attribute( 'for', $block_id );
 		}
 
 		$tag->seek( 'start' );
@@ -188,6 +232,7 @@ class Form_Input_Range {
 				'formFields' => $existing_form_fields,
 			)
 		);
+		$this->register_derived_state( $target_namespace );
 
 		return $tag->get_updated_html();
 	}

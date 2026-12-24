@@ -15,7 +15,6 @@ namespace PRC\Platform\Blocks;
  *
  * @package           prc-block
  */
-
 class Post_Parent_Title {
 	/**
 	 * Constructor
@@ -82,11 +81,19 @@ class Post_Parent_Title {
 		}
 		$wrapper_attributes = get_block_wrapper_attributes( array( 'class' => implode( ' ', $classes ) ) );
 
+		// The table of contents sets this state when it renders, which is usually
+		// after this block, so the label is written here instead of by directive
+		// processing.
+		$active_part_label = Table_Of_Contents::get_active_part_label( (int) $block->context['postId'] );
+		if ( '' !== $active_part_label ) {
+			wp_interactivity_state( 'prc-block/table-of-contents', array( 'currentlyActivePartLabel' => $active_part_label ) );
+		}
+
 		return sprintf(
 			'<%1$s %2$s>%3$s</%1$s>',
 			$tag_name,
 			$wrapper_attributes,
-			$title . '<div data-wp-interactive="prc-block/table-of-contents" class="prc-post-parent-title__active-toc-part"><span data-wp-text="state.currentlyActivePartLabel"></span></div>'
+			$title . '<div data-wp-interactive="prc-block/table-of-contents" class="prc-post-parent-title__active-toc-part"><span data-wp-text="state.currentlyActivePartLabel">' . esc_html( $active_part_label ) . '</span></div>'
 		);
 	}
 
