@@ -3,7 +3,7 @@
         'name' => 'pewresearch/prc-block-library',
         'pretty_version' => 'dev-trunk',
         'version' => 'dev-trunk',
-        'reference' => '2b7b60598cfa165f552633eca59fd952718b8440',
+        'reference' => 'a5fa74e1cbc5c420c0931d604f78449a5cfccf92',
         'type' => 'wordpress-plugin',
         'install_path' => __DIR__ . '/../../',
         'aliases' => array(),
@@ -40,7 +40,7 @@
         'pewresearch/prc-block-library' => array(
             'pretty_version' => 'dev-trunk',
             'version' => 'dev-trunk',
-            'reference' => '2b7b60598cfa165f552633eca59fd952718b8440',
+            'reference' => 'a5fa74e1cbc5c420c0931d604f78449a5cfccf92',
             'type' => 'wordpress-plugin',
             'install_path' => __DIR__ . '/../../',
             'aliases' => array(),

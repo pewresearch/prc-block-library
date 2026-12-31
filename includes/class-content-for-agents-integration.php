@@ -14,6 +14,7 @@ namespace PRC\Platform\Blocks;
 
 use Content_For_Agents\Block_Markdown_Registry;
 use Content_For_Agents\Markdown_Converter;
+use function PRC\Primitives\BlockUtils\parse_blocks_with_bits;
 
 /**
  * Connects prc-block-library with Content for Agents.
@@ -521,7 +522,7 @@ class Content_For_Agents_Integration {
 	 * @return array<string, string> Map of section ID → section label.
 	 */
 	private function find_sections_in_post( \WP_Post $post ): array {
-		$blocks    = parse_blocks( $post->post_content );
+		$blocks    = parse_blocks_with_bits( $post->post_content );
 		$sections  = array();
 		$is_legacy = $this->is_legacy_post( $post );
 
