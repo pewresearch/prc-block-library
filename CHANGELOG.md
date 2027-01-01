@@ -1,5 +1,12 @@
 # @prc/block-library
 
+## 4.9.1
+
+### Patch Changes
+
+- 7d551f2: A block bit that is disabled in Settings no longer renders. Before, its saved text stayed on the page (an icon bit could show as `%icon%`), and also showed in excerpts, Markdown, email, Apple News and print tables of contents. Saved post content does not change.
+- fc4f4ee: PRC Shared now provides the helpers that parse block content without disabled block bits and that expand synced patterns, block patterns and template parts. Quiz Builder, Apple News, Email Builder and Block Library use them.
+
 ## 4.9.0
 
 ### Minor Changes
